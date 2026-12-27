@@ -178,10 +178,10 @@ const originalFrame = document.getElementById("originalFrame");
     const w = preview.naturalWidth * scale;
     const h = preview.naturalHeight * scale;
 
-    const x = resultCanvas.width * 0.50 + (photoWidth - w) / 2;
-    const y = (resultCanvas.height - h) / 2;
+const x = resultCanvas.width * 0.50;
+const y = (resultCanvas.height - photoHeight) / 2;
 
-    ctx.drawImage(preview, x, y, w, h);
+    ctx.drawImage(preview, x, y, photoWidth, photoHeight);
 
 resultCanvas.style.display = "block";
 message.textContent = "合成できました！";
