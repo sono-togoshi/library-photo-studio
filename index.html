@@ -43,7 +43,7 @@ h1 {
 
 <h1>図書館フォトスタジオ</h1>
 
-<div class="studio">
+<div class="studio" id="originalFrame">
   <img
     src="hyakunin-isshu-background.png"
     alt="在原業平朝臣とちはやぶるの背景"
@@ -53,7 +53,7 @@ h1 {
 
 <h2 style="text-align:center;color:#65452f;">写真を撮影しよう</h2>
 
-<div style="text-align:center;padding:10px;">
+<div id="cameraArea" style="text-align:center;padding:10px;">
   <button id="startCamera"
     style="padding:12px 20px;font-size:16px;">
     カメラを起動
@@ -101,6 +101,7 @@ h1 {
 
 const composeButton = document.getElementById("composePhoto");
 const resultCanvas = document.getElementById("resultCanvas");
+const originalFrame = document.getElementById("originalFrame");
   
   const message = document.getElementById("cameraMessage");
 
@@ -183,6 +184,11 @@ const resultCanvas = document.getElementById("resultCanvas");
 
     resultCanvas.style.display = "block";
     message.textContent = "合成できました！";
+
+originalFrame.style.display = "none";
+document.getElementById("cameraArea").style.display = "none";
+document.querySelector("h1").style.display = "none";
+    
   });
 
   
