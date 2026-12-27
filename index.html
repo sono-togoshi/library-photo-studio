@@ -50,5 +50,82 @@ h1 {
   >
 </div>
 
+
+<h2 style="text-align:center;color:#65452f;">写真を撮影しよう</h2>
+
+<div style="text-align:center;padding:10px;">
+  <button id="startCamera"
+    style="padding:12px 20px;font-size:16px;">
+    カメラを起動
+  </button>
+
+  <div>
+    <video id="camera" autoplay playsinline muted
+      style="display:none;width:100%;max-width:400px;margin:12px auto;">
+    </video>
+  </div>
+
+  <button id="takePhoto"
+    style="display:none;padding:12px 20px;font-size:16px;">
+    写真を撮る
+  </button>
+
+  <canvas id="photoCanvas" style="display:none;"></canvas>
+
+  <img id="photoPreview"
+    style="display:none;width:100%;max-width:400px;margin:12px auto;"
+    alt="撮影した写真">
+
+  <p id="cameraMessage"></p>
+</div>
+
+<script>
+(() => {
+  const startButton = document.getElementById("startCamera");
+  const takeButton = document.getElementById("takePhoto");
+  const video = document.getElementById("camera");
+  const canvas = document.getElementById("photoCanvas");
+  const preview = document.getElementById("photoPreview");
+  const message = document.getElementById("cameraMessage");
+
+  let cameraStream = null;
+
+  startButton.addEventListener("click", async () => {
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user" },
+        audio: false
+      });
+
+      video.srcObject = cameraStream;
+      video.style.display = "block";
+      takeButton.style.display = "inline-block";
+      preview.style.display = "none";
+      message.textContent = "カメラが起動しました。";
+    } catch (error) {
+      message.textContent =
+        "カメラを起動できませんでした。カメラの使用を許可してください。";
+    }
+  });
+
+  takeButton.addEventListener("click", () => {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext("2d");
+    context.drawImage(video, 0, 0);
+
+    preview.src = canvas.toDataURL("image/png");
+    preview.style.display = "block";
+    message.textContent = "撮影できました！";
+
+    cameraStream.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
+    video.style.display = "none";
+    takeButton.style.display = "none";
+  });
+})();
+</script>
+  
 </body>
 </html>
