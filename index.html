@@ -76,6 +76,18 @@ h1 {
     style="display:none;width:100%;max-width:400px;margin:12px auto;"
     alt="撮影した写真">
 
+
+<button id="composePhoto"
+  style="display:none;padding:12px 20px;font-size:16px;margin:10px;">
+  背景と写真を合成する
+</button>
+
+<div style="width:100%;overflow:hidden;">
+  <canvas id="resultCanvas"
+    style="display:none;width:100%;height:auto;margin:12px auto;">
+  </canvas>
+</div>
+  
   <p id="cameraMessage"></p>
 </div>
 
@@ -86,6 +98,10 @@ h1 {
   const video = document.getElementById("camera");
   const canvas = document.getElementById("photoCanvas");
   const preview = document.getElementById("photoPreview");
+
+const composeButton = document.getElementById("composePhoto");
+const resultCanvas = document.getElementById("resultCanvas");
+  
   const message = document.getElementById("cameraMessage");
 
   let cameraStream = null;
@@ -117,6 +133,7 @@ h1 {
 
     preview.src = canvas.toDataURL("image/png");
     preview.style.display = "block";
+    composeButton.style.display = "inline-block";
     message.textContent = "撮影できました！";
 
     cameraStream.getTracks().forEach(track => track.stop());
@@ -124,6 +141,51 @@ h1 {
     video.style.display = "none";
     takeButton.style.display = "none";
   });
+
+
+  composeButton.addEventListener("click", () => {
+    const background = document.querySelector(".studio img");
+
+    if (!background.complete || !background.naturalWidth) {
+      message.textContent = "背景画像を読み込めませんでした。";
+      return;
+    }
+
+    const ctx = resultCanvas.getContext("2d");
+
+    resultCanvas.width = background.naturalWidth;
+    resultCanvas.height = background.naturalHeight;
+
+    // 背景画像を描く
+    ctx.drawImage(
+      background,
+      0, 0,
+      resultCanvas.width,
+      resultCanvas.height
+    );
+
+    // 撮影写真を右側に配置する
+    const photoWidth = resultCanvas.width * 0.32;
+    const photoHeight = resultCanvas.height * 0.58;
+
+    const scale = Math.min(
+      photoWidth / preview.naturalWidth,
+      photoHeight / preview.naturalHeight
+    );
+
+    const w = preview.naturalWidth * scale;
+    const h = preview.naturalHeight * scale;
+
+    const x = resultCanvas.width * 0.65 + (photoWidth - w) / 2;
+    const y = (resultCanvas.height - h) / 2;
+
+    ctx.drawImage(preview, x, y, w, h);
+
+    resultCanvas.style.display = "block";
+    message.textContent = "合成できました！";
+  });
+
+  
 })();
 </script>
   
